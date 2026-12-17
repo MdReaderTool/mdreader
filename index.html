@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MdReader – Free Online Markdown Reader, Editor &amp; Converter</title>
+  <meta name="description" content="MdReader is a free, browser-based Markdown reader, editor and converter. Open .md files, edit with live preview, and export to PDF, HTML or Word DOCX. Mermaid and KaTeX supported. No sign-up.">
+  <link rel="canonical" href="https://mdreader.org/">
+  <meta name="theme-color" content="#4f46e5">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MdReader – Free Online Markdown Reader, Editor & Converter">
+  <meta property="og:description" content="Read, edit and convert Markdown in your browser. Export to PDF, HTML or DOCX. No sign-up.">
+  <meta property="og:url" content="https://mdreader.org/">
+  <meta name="twitter:card" content="summary">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "MdReader",
+    "url": "https://mdreader.org/",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (web browser)",
+    "description": "Free browser-based Markdown reader, editor and converter with export to PDF, HTML and DOCX, plus Mermaid diagram and KaTeX math support.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-soft: #f6f7fb;
+      --text: #111827;
+      --muted: #5b6474;
+      --border: #e5e7ef;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef0ff;
+      --radius: 14px;
+      --max: 1080px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --bg-soft: #151b24;
+        --text: #e6e9ef;
+        --muted: #9aa4b2;
+        --border: #263040;
+        --accent: #818cf8;
+        --accent-hover: #a5b4fc;
+        --accent-soft: #1c2140;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { color: var(--accent-hover); text-decoration: underline; }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: saturate(180%) blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; color: var(--text); }
+    .brand:hover { text-decoration: none; color: var(--text); }
+    .logo {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--accent); color: #fff;
+      display: grid; place-items: center;
+      font: 700 0.8rem ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .nav-links { display: flex; gap: 22px; align-items: center; font-size: 0.95rem; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    .btn {
+      display: inline-block; padding: 12px 22px; border-radius: 10px;
+      font-weight: 600; font-size: 1rem; transition: background .15s, transform .15s;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); color: #fff; }
+    .btn-ghost { border: 1px solid var(--border); color: var(--text); }
+    .btn-ghost:hover { background: var(--bg-soft); color: var(--text); }
+    .nav .btn { padding: 8px 16px; font-size: 0.9rem; }
+
+    /* Hero */
+    .hero { padding: 88px 0 64px; text-align: center; }
+    .pill {
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent);
+      font-size: 0.85rem; font-weight: 600; margin-bottom: 20px;
+    }
+    h1 { font-size: clamp(2.1rem, 5vw, 3.4rem); line-height: 1.15; margin: 0 0 18px; letter-spacing: -0.02em; }
+    .hero p.lead { font-size: 1.2rem; color: var(--muted); max-width: 680px; margin: 0 auto 32px; }
+    .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .badges { margin-top: 28px; display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; color: var(--muted); font-size: 0.9rem; }
+    .badges span::before { content: "✓ "; color: var(--accent); font-weight: 700; }
+
+    /* Preview mock */
+    .preview {
+      margin: 56px auto 0; max-width: 900px;
+      border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; background: var(--bg-soft); text-align: left;
+      box-shadow: 0 20px 50px -20px rgba(0,0,0,.25);
+    }
+    .preview-bar { display: flex; gap: 6px; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+    .preview-bar i { width: 11px; height: 11px; border-radius: 50%; background: var(--border); }
+    .preview-body { display: grid; grid-template-columns: 1fr 1fr; }
+    .pane { padding: 22px 24px; font-size: 0.92rem; min-height: 220px; }
+    .pane.src {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--muted); border-right: 1px solid var(--border); white-space: pre-wrap;
+    }
+    .pane.out { background: var(--bg); }
+    .pane.out h3 { margin: 0 0 8px; font-size: 1.25rem; }
+    .pane.out ul { margin: 8px 0; padding-left: 20px; }
+    .pane.out code { background: var(--bg-soft); padding: 2px 6px; border-radius: 5px; font-size: 0.85em; }
+
+    /* Sections */
+    section { padding: 72px 0; }
+    section.alt { background: var(--bg-soft); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    h2 { font-size: clamp(1.6rem, 3.5vw, 2.2rem); margin: 0 0 12px; letter-spacing: -0.01em; text-align: center; }
+    .sub { color: var(--muted); text-align: center; max-width: 640px; margin: 0 auto 44px; }
+
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 26px; transition: border-color .15s, transform .15s;
+    }
+    a.card { color: var(--text); display: block; }
+    a.card:hover { border-color: var(--accent); transform: translateY(-2px); text-decoration: none; color: var(--text); }
+    .icon {
+      width: 42px; height: 42px; border-radius: 10px; background: var(--accent-soft);
+      display: grid; place-items: center; font-size: 1.25rem; margin-bottom: 14px;
+    }
+    .card h3 { margin: 0 0 6px; font-size: 1.08rem; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    .card .go { display: inline-block; margin-top: 12px; color: var(--accent); font-weight: 600; font-size: 0.9rem; }
+
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; counter-reset: s; }
+    .step { text-align: center; }
+    .step::before {
+      counter-increment: s; content: counter(s);
+      display: grid; place-items: center; margin: 0 auto 14px;
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--accent); color: #fff; font-weight: 700;
+    }
+    .step h3 { margin: 0 0 6px; }
+    .step p { margin: 0; color: var(--muted); }
+
+    /* FAQ */
+    .faq { max-width: 760px; margin: 0 auto; }
+    details {
+      border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px;
+      margin-bottom: 12px; background: var(--bg);
+    }
+    summary { cursor: pointer; font-weight: 600; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; float: right; color: var(--muted); font-weight: 400; }
+    details[open] summary::after { content: "–"; }
+    details p { margin: 10px 0 0; color: var(--muted); }
+
+    /* CTA band */
+    .band { text-align: center; }
+    .band h2 { margin-bottom: 10px; }
+    .band p { color: var(--muted); margin: 0 0 28px; }
+
+    footer { border-top: 1px solid var(--border); padding: 40px 0; color: var(--muted); font-size: 0.9rem; }
+    .foot { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+    .foot-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .foot-links a { color: var(--muted); }
+
+    @media (max-width: 860px) {
+      .grid, .steps { grid-template-columns: 1fr 1fr; }
+      .nav-links .hide-sm { display: none; }
+    }
+    @media (max-width: 600px) {
+      .grid, .steps, .preview-body { grid-template-columns: 1fr; }
+      .pane.src { border-right: 0; border-bottom: 1px solid var(--border); }
+      .hero { padding-top: 56px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="https://mdreader.org/"><span class="logo">MD</span> MdReader</a>
+    <nav class="nav-links">
+      <a class="hide-sm" href="#tools">Tools</a>
+      <a class="hide-sm" href="#how">How it works</a>
+      <a class="hide-sm" href="#faq">FAQ</a>
+      <a class="btn btn-primary" href="https://mdreader.org/editor">Open Editor</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <div class="wrap hero">
+    <span class="pill">Free · No sign-up · Runs in your browser</span>
+    <h1>Read, edit and convert<br>Markdown online</h1>
+    <p class="lead">
+      MdReader is a free Markdown reader, editor and converter. Open any <code>.md</code> file,
+      write with a live preview, and export to PDF, HTML or Word in one click.
+    </p>
+    <div class="cta">
+      <a class="btn btn-primary" href="https://mdreader.org/">Go to MdReader.org →</a>
+      <a class="btn btn-ghost" href="https://mdreader.org/md-reader">Open a .md file</a>
+    </div>
+    <div class="badges">
+      <span>GitHub Flavored Markdown</span>
+      <span>Mermaid diagrams</span>
+      <span>KaTeX math</span>
+      <span>Works on mobile</span>
+    </div>
+
+    <div class="preview" aria-hidden="true">
+      <div class="preview-bar"><i></i><i></i><i></i></div>
+      <div class="preview-body">
+<div class="pane src"># Project Notes
+
+Write **Markdown** and see it
+rendered instantly.
+
+- Live preview
+- Export to `PDF`, `HTML`, `DOCX`
+- Mermaid &amp; KaTeX support</div>
+        <div class="pane out">
+          <h3>Project Notes</h3>
+          <p>Write <strong>Markdown</strong> and see it rendered instantly.</p>
+          <ul>
+            <li>Live preview</li>
+            <li>Export to <code>PDF</code>, <code>HTML</code>, <code>DOCX</code></li>
+            <li>Mermaid &amp; KaTeX support</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tools -->
+  <section id="tools" class="alt">
+    <div class="wrap">
+      <h2>Markdown tools in one place</h2>
+      <p class="sub">Everything you need to view, write and share Markdown documents, with no software to install.</p>
+      <div class="grid">
+        <a class="card" href="https://mdreader.org/editor">
+          <div class="icon">✍️</div>
+          <h3>Markdown Editor</h3>
+          <p>Write Markdown side by side with a live preview as you type.</p>
+          <span class="go">Open editor →</span>
+        </a>
+        <a class="card" href="https://mdreader.org/md-reader">
+          <div class="icon">📖</div>
+          <h3>MD Reader</h3>
+          <p>Open .md files and read them as clean, formatted documents.</p>
+          <span class="go">Read a file →</span>
+        </a>
+        <a class="card" href="https://mdreader.org/markdown-viewer">
+          <div class="icon">👁️</div>
+          <h3>Markdown Viewer</h3>
+          <p>Paste Markdown and view the rendered result instantly.</p>
+          <span class="go">View Markdown →</span>
+        </a>
+        <a class="card" href="https://mdreader.org/markdown-to-pdf">
+          <div class="icon">📄</div>
+          <h3>Markdown to PDF</h3>
+          <p>Turn your Markdown into a print-ready PDF document.</p>
+          <span class="go">Convert to PDF →</span>
+        </a>
+        <a class="card" href="https://mdreader.org/markdown-to-docx">
+          <div class="icon">📝</div>
+          <h3>Markdown to Word</h3>
+          <p>Export Markdown to an editable Word DOCX file.</p>
+          <span class="go">Convert to DOCX →</span>
+        </a>
+        <a class="card" href="https://mdreader.org/markdown-to-html">
+          <div class="icon">🌐</div>
+          <h3>Markdown to HTML</h3>
+          <p>Generate clean HTML from Markdown for the web.</p>
+          <span class="go">Convert to HTML →</span>
+        </a>
+        <a class="card" href="https://mdreader.org/mermaid-markdown-to-pdf">
+          <div class="icon">📊</div>
+          <h3>Mermaid to PDF</h3>
+          <p>Export Markdown with Mermaid diagrams, rendered in the PDF.</p>
+          <span class="go">Export diagrams →</span>
+        </a>
+        <a class="card" href="https://mdreader.org/chatgpt-to-pdf">
+          <div class="icon">💬</div>
+          <h3>ChatGPT to PDF</h3>
+          <p>Save AI chat answers written in Markdown as tidy PDFs.</p>
+          <span class="go">Save as PDF →</span>
+        </a>
+        <a class="card" href="https://mdreader.org/markdown-fixer">
+          <div class="icon">🛠️</div>
+          <h3>Markdown Fixer</h3>
+          <p>Clean up broken or messy Markdown formatting.</p>
+          <span class="go">Fix Markdown →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <p class="sub">From Markdown to a finished document in three steps.</p>
+      <div class="steps">
+        <div class="step">
+          <h3>Open or paste</h3>
+          <p>Drop in a .md file or paste your Markdown text.</p>
+        </div>
+        <div class="step">
+          <h3>Preview &amp; edit</h3>
+          <p>See formatting, tables, diagrams and math render live.</p>
+        </div>
+        <div class="step">
+          <h3>Export</h3>
+          <p>Download as PDF, HTML or Word, ready to share.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="alt">
+    <div class="wrap">
+      <h2>Frequently asked questions</h2>
+      <p class="sub">Quick answers about MdReader.</p>
+      <div class="faq">
+        <details>
+          <summary>Is MdReader free?</summary>
+          <p>Yes. MdReader is free to use and doesn't require an account or sign-up.</p>
+        </details>
+        <details>
+          <summary>Are my files uploaded to a server?</summary>
+          <p>Conversion runs in your browser, so your Markdown files aren't uploaded for conversion. See the <a href="https://mdreader.org/">MdReader website</a> and its privacy policy for full details.</p>
+        </details>
+        <details>
+          <summary>Which export formats are supported?</summary>
+          <p>You can export Markdown to PDF, HTML and Word (DOCX).</p>
+        </details>
+        <details>
+          <summary>Does it support diagrams and math?</summary>
+          <p>Yes. Mermaid diagrams and KaTeX math render in the preview and in exports, along with GitHub Flavored Markdown such as tables and task lists.</p>
+        </details>
+        <details>
+          <summary>Does it work on my phone?</summary>
+          <p>Yes. MdReader has a responsive layout that works on mobile browsers as well as desktop.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="band">
+    <div class="wrap">
+      <h2>Start working with Markdown now</h2>
+      <p>No installs, no accounts. Just open your browser.</p>
+      <a class="btn btn-primary" href="https://mdreader.org/">Visit MdReader.org →</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>© <span id="y">2026</span> MdReader · <a href="https://mdreader.org/">mdreader.org</a></div>
+    <nav class="foot-links">
+      <a href="https://mdreader.org/blog">Blog</a>
+      <a href="https://mdreader.org/help">Help</a>
+      <a href="https://mdreader.org/about">About</a>
+      <a href="https://mdreader.org/contact">Contact</a>
+    </nav>
+  </div>
+</footer>
+
+<script>document.getElementById('y').textContent = new Date().getFullYear();</script>
+</body>
+</html>
